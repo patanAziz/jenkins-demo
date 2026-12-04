@@ -1,18 +1,29 @@
 pipeline {
     agent any
 
+    environment {
+        PATH = "/Users/khan/.docker/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    }
+
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Getting code from GitHub'
+                echo 'Fetching code from GitHub'
                 checkout scm
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Docker Check') {
             steps {
-                echo 'Building Docker Image'
+                sh 'which docker'
+                sh 'docker --version'
+                sh 'docker ps'
+            }
+        }
+
+        stage('Build Image') {
+            steps {
                 sh 'docker build -t student-app .'
             }
         }
@@ -23,7 +34,7 @@ pipeline {
             }
         }
 
-        stage('Run Docker Container') {
+        stage('Run Container') {
             steps {
                 sh 'docker run -d -p 5001:5000 --name student-demo student-app'
             }
